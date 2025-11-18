@@ -1,0 +1,122 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: ShipWale Courier Status Automation Lambdas
+
+Parameters:
+  DbHost:
+    Type: String
+  DbUser:
+    Type: String
+  DbPassword:
+    Type: String
+    NoEcho: true
+  DbName:
+    Type: String
+  DbPort:
+    Type: String
+    Default: '3306'
+  Delhivery500gmSurfaceKey:
+    Type: String
+    Description: Delhivery 500gm Surface API Key
+  DelhiveryB2BUsername:
+    Type: String
+    Description: Delhivery B2B Username
+  DelhiveryB2BPassword:
+    Type: String
+    Description: Delhivery B2B Password
+
+Resources:
+  Delhivery500gmCourierStatusFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: shipWale-courier-status-delhivery-500gm
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 300
+      Handler: functions/courierServices/courierStatusService/delhivery500gm_courierStatusService.handler
+      CodeUri: .
+      Description: Poll and update courier status for Delhivery 500gm shipments
+      Policies:
+        - AWSLambdaBasicExecutionRole
+      Environment:
+        Variables:
+          DB_HOST: !Ref DbHost
+          DB_USER: !Ref DbUser
+          DB_PASSWORD: !Ref DbPassword
+          DB_NAME: !Ref DbName
+          DB_PORT: !Ref DbPort
+          DELHIVERY_500GM_SURFACE_KEY: !Ref Delhivery500gmSurfaceKey
+      Events:
+        FiveMinuteSchedule:
+          Type: Schedule
+          Properties:
+            Schedule: rate(90 minutes)
+            Description: Run every 90 minutes to update courier statuses
+
+  DelhiveryB2BCourierStatusFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: shipWale-courier-status-delhivery-b2b
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 300
+      Handler: functions/courierServices/courierStatusService/delhiveryB2B_courierStatusService.handler
+      CodeUri: .
+      Description: Poll and update courier status for Delhivery B2B shipments
+      Policies:
+        - AWSLambdaBasicExecutionRole
+      Environment:
+        Variables:
+          DB_HOST: !Ref DbHost
+          DB_USER: !Ref DbUser
+          DB_PASSWORD: !Ref DbPassword
+          DB_NAME: !Ref DbName
+          DB_PORT: !Ref DbPort
+      Events:
+        FiveMinuteSchedule:
+          Type: Schedule
+          Properties:
+            Schedule: rate(90 minutes)
+            Description: Run every 90 minutes to update courier statuses
+  
+  DelhiveryB2BCourierApiKeyRenewalFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: shipWale-courier-apikey-renewal-delhivery-b2b
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 300
+      Handler: functions/courierServices/courierApiKeyRenewalService/delhiveryB2B_courierApiKeyRenewalService.handler
+      CodeUri: .
+      Description: Poll and update courier status for Delhivery B2B shipments
+      Policies:
+        - AWSLambdaBasicExecutionRole
+      Environment:
+        Variables:
+          DB_HOST: !Ref DbHost
+          DB_USER: !Ref DbUser
+          DB_PASSWORD: !Ref DbPassword
+          DB_NAME: !Ref DbName
+          DB_PORT: !Ref DbPort
+          DELHIVERY_B2B_USERNAME: !Ref DelhiveryB2BUsername
+          DELHIVERY_B2B_PASSWORD: !Ref DelhiveryB2BPassword
+      Events:
+        FiveMinuteSchedule:
+          Type: Schedule
+          Properties:
+            Schedule: rate(90 minutes)
+            Description: Run every 90 minutes to update courier statuses
+
+Outputs:
+  Delhivery500gmCourierStatusFunctionArn:
+    Value: !GetAtt Delhivery500gmCourierStatusFunction.Arn
+    Export:
+      Name: ShipWaleDelhivery500gmCourierStatusFunctionArn
+  DelhiveryB2BCourierStatusFunctionArn:
+    Value: !GetAtt DelhiveryB2BCourierStatusFunction.Arn
+    Export:
+      Name: ShipWaleDelhiveryB2BCourierStatusFunctionArn
+  DelhiveryB2BCourierApiKeyRenewalFunctionArn:
+    Value: !GetAtt DelhiveryB2BCourierApiKeyRenewalFunction
+    Export:
+      Name: ShipWaleDelhiveryB2BCourierApiKeyRenewalFunctionArn

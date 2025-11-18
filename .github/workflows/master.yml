@@ -1,0 +1,52 @@
+name: Build and Deploy SAM Application
+
+on:
+  push:
+    branches:
+      - master2 # Trigger on push to the main branch
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v3
+        with:
+          aws-access-key-id: ${{ vars.AWS_ACCESS_KEY_ID_ }}
+          aws-secret-access-key: ${{ vars.AWS_SECRET_ACCESS_KEY_ }}
+          aws-region: ap-south-1
+
+      - name: Install Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Install SAM CLI
+        run: pip install aws-sam-cli
+
+      - name: Build SAM Application
+        run: sam build
+
+      - name: Deploy SAM Application
+        run: |
+          sam deploy \
+            --stack-name ShipWale-Automations \
+            --s3-bucket shipwale-automations-sam \
+            --capabilities CAPABILITY_IAM \
+            --parameter-overrides \
+              DbHost=${{ vars.DB_HOST }} \
+              DbUser=${{ vars.DB_USER }} \
+              DbPassword=${{ vars.DB_PASSWORD }} \
+              DbName=${{ vars.DB_NAME }} \
+              DbPort=${{ vars.DB_PORT }} \
+              Delhivery500gmSurfaceKey=${{ vars.DELHIVERY_500GM_SURFACE_KEY }} \
+              DelhiveryB2BUsername=${{ vars.DELHIVERYB2B_USERNAME }} \
+              DelhiveryB2BPassword=${{ vars.DELHIVERYB2B_PASSWORD }}
+              

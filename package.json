@@ -1,0 +1,17 @@
+{
+  "name": "shipwale-automations",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "Automation Lambdas for ShipWale (courier status polling, etc.)",
+  "scripts": {
+    "build": "echo 'No build step'",
+    "sam:validate": "sam validate",
+    "sam:package": "sam package --template-file template.yaml --s3-bucket $npm_config_bucket --output-template-file packaged.yaml",
+    "sam:deploy": "sam deploy --template-file packaged.yaml --stack-name jx-automations --capabilities CAPABILITY_IAM"
+  },
+  "dependencies": {
+    "mysql2": "^3.9.7",
+    "dotenv": "^16.4.5"
+  }
+}
