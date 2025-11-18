@@ -3,7 +3,7 @@ name: Build and Deploy SAM Application
 on:
   push:
     branches:
-      - master2 # Trigger on push to the main branch
+      - master # Trigger on push to the main branch
 
 jobs:
   build-and-deploy:
